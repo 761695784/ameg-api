@@ -49,6 +49,19 @@ return [
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url(env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
         ],
 
+        // Compte SMTP dédié au formulaire de majeliconnect.com (Hostinger Email).
+        // Séparé du mailer d'AMEG : les emails Majeli partent de la boîte Majeli.
+        'majeli' => [
+            'transport' => 'smtp',
+            'scheme' => env('MAJELI_MAIL_SCHEME', 'smtps'),
+            'host' => env('MAJELI_MAIL_HOST', 'smtp.hostinger.com'),
+            'port' => env('MAJELI_MAIL_PORT', 465),
+            'username' => env('MAJELI_MAIL_USERNAME'),
+            'password' => env('MAJELI_MAIL_PASSWORD'),
+            'timeout' => 20,
+            'local_domain' => 'majeliconnect.com',
+        ],
+
         'ses' => [
             'transport' => 'ses',
         ],

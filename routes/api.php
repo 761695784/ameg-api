@@ -5,6 +5,8 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BrandController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ContactMessageController;
+use App\Http\Controllers\MajeliContactController;
+use App\Http\Middleware\VerifyMajeliApiKey;
 use App\Http\Controllers\MobileController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductPdfController;
@@ -44,6 +46,16 @@ Route::get('/realisations/{slug}', [RealisationController::class, 'show']);
 Route::post('/quote-requests', [QuoteRequestController::class, 'store']);
 Route::post('/project-study-requests', [ProjectStudyRequestController::class, 'store']);
 Route::post('/contact-messages', [ContactMessageController::class, 'store']);
+
+/*
+|--------------------------------------------------------------------------
+| Formulaire de contact du site Majeli Connect (majeliconnect.com)
+|--------------------------------------------------------------------------
+| Appel serveur à serveur depuis Next.js, protégé par la clé X-Majeli-Key.
+| Envoie les emails avec le compte SMTP Majeli (mailer "majeli").
+*/
+Route::post('/majeli/contact', [MajeliContactController::class, 'store'])
+    ->middleware([VerifyMajeliApiKey::class, 'throttle:30,1']);
 
 /*
 |--------------------------------------------------------------------------
