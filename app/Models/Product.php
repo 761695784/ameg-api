@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTranslations;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -10,7 +11,10 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Product extends Model
 {
-    use HasFactory;
+    use HasFactory, HasTranslations;
+
+    /** Champs traduits automatiquement (voir config/translation.php). */
+    public array $translatable = ['name', 'description', 'meta_title', 'meta_description'];
 
     protected $fillable = [
         'reference', 'name', 'slug', 'brand_id', 'category_id', 'subcategory_id',
@@ -65,6 +69,7 @@ class Product extends Model
      */
     public function getGroupedCharacteristicsAttribute()
     {
-        return $this->characteristics->groupBy('groupe');
+        // Le nom du groupe est traduit selon la langue demandée (?lang=en)
+        return $this->characteristics->groupBy(fn ($c) => $c->translate('groupe'));
     }
 }

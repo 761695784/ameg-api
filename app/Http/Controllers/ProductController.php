@@ -13,7 +13,8 @@ class ProductController extends Controller
      * GET /api/products
      *
      * Filtres disponibles (query params) :
-     *  - q              : recherche texte (nom, référence, marque, catégorie, sous-catégorie)
+     *  - q              : recherche texte (nom, référence, marque, catégorie, sous-catégorie, en FR et en EN)
+ *  - lang           : fr (défaut) | en — langue du contenu renvoyé
      *  - category_id
      *  - subcategory_id
      *  - brand_id
@@ -33,7 +34,11 @@ class ProductController extends Controller
                     ->orWhere('reference', 'like', "%{$search}%")
                     ->orWhereHas('brand', fn ($b) => $b->where('name', 'like', "%{$search}%"))
                     ->orWhereHas('category', fn ($c) => $c->where('name', 'like', "%{$search}%"))
-                    ->orWhereHas('subcategory', fn ($s) => $s->where('name', 'like', "%{$search}%"));
+                    ->orWhereHas('subcategory', fn ($s) => $s->where('name', 'like', "%{$search}%"))
+                    // Recherche bilingue : un visiteur anglais peut taper "fryer" et trouver "Friteuse"
+                    ->orWhereHas('translations', fn ($t) => $t->where('field', 'name')->where('value', 'like', "%{$search}%"))
+                    ->orWhereHas('category.translations', fn ($t) => $t->where('field', 'name')->where('value', 'like', "%{$search}%"))
+                    ->orWhereHas('subcategory.translations', fn ($t) => $t->where('field', 'name')->where('value', 'like', "%{$search}%"));
             });
         }
 

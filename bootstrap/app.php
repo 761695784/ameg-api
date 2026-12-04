@@ -13,6 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
        $middleware->statefulApi();
+       $middleware->api(append: [\App\Http\Middleware\SetLocale::class]);
        // API : pas de redirection vers une route « login » (inexistante) -> réponse 401 JSON
        $middleware->redirectGuestsTo(fn ($request) => $request->is('api/*') ? null : '/');
     })
